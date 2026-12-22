@@ -283,6 +283,12 @@ grant execute on function public.redeem_invite, public.create_invite, public.cre
   public.slug_available to authenticated;
 grant execute on function public.get_card, public.log_event, public.send_contact to anon, authenticated;
 
+-- ---------- table access for the website (newer Supabase projects don't grant this automatically) ----------
+grant usage on schema public to anon, authenticated;
+grant select on public.cards, public.teams, public.invites, public.events, public.contacts to authenticated;
+grant delete on public.contacts, public.invites to authenticated;
+grant execute on function public.is_admin(), public.owns_team(uuid), public.clip(text, int) to anon, authenticated;
+
 -- ---------- photo storage ----------
 -- Public bucket: anyone can see photos; each person can only add/replace files in their own folder (their user id).
 
