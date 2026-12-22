@@ -1,0 +1,23 @@
+{
+  "name": "ahrens-cards",
+  "version": "1.0.0",
+  "description": "Ahrens Contracting digital business cards (QR + NFC), built from team.json",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "import": "node scripts/import-csv.mjs",
+    "serve": "npx --yes serve@14.2.4 dist"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "sharp": "^0.33.5"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

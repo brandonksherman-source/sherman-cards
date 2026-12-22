@@ -1,0 +1,52 @@
+name: Build and publish cards
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Build
+        run: npm run build
+        env:
+          # Optional wallet passes – add these as repository secrets only if you set them up (README, step 6).
+          APPLE_PASS_TYPE_ID: ${{ secrets.APPLE_PASS_TYPE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_PASS_CERT_PEM: ${{ secrets.APPLE_PASS_CERT_PEM }}
+          APPLE_PASS_KEY_PEM: ${{ secrets.APPLE_PASS_KEY_PEM }}
+          APPLE_PASS_KEY_PASSWORD: ${{ secrets.APPLE_PASS_KEY_PASSWORD }}
+          APPLE_WWDR_PEM: ${{ secrets.APPLE_WWDR_PEM }}
+          GOOGLE_WALLET_ISSUER_ID: ${{ secrets.GOOGLE_WALLET_ISSUER_ID }}
+          GOOGLE_WALLET_SA_JSON: ${{ secrets.GOOGLE_WALLET_SA_JSON }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

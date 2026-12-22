@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Card stats – Ahrens Contracting</title>
+<link rel="icon" href="__LOGO__" type="image/svg+xml">
+<link rel="stylesheet" href="__CSS__">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  body { background: var(--bg); }
+  .wide { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .top img { height: 44px; }
+  .top h1 { font-size: 20px; margin: 0; flex: 1; color: var(--ink); }
+  .panel { background: var(--card); color: var(--ink); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .kpi { background: var(--chip); border-radius: 10px; padding: 12px; }
+  .kpi b { display: block; font-size: 26px; }
+  .kpi span { font-size: 13px; opacity: .75; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; }
+  .bars div { flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 1px; }
+  .bars-x { display: flex; justify-content: space-between; font-size: 11px; opacity: .7; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid rgba(127,127,127,.25); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; opacity: .7; }
+  .scroll { overflow-x: auto; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  select, input[type=password], input[type=text] { font: inherit; padding: 9px 10px; border-radius: 9px; border: 1px solid rgba(127,127,127,.5); background: var(--card); color: var(--ink); }
+  #map { height: 340px; border-radius: 10px; }
+  .muted { opacity: .7; font-size: 13px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .top .btn, .row .btn { width: auto; flex: 0 0 auto; margin: 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body data-theme="ahrens">
+<div class="wide">
+  <div class="top"><img src="__LOGO__" alt=""><h1>Card stats &amp; contacts</h1>
+    <button class="btn btn-ghost" id="logout" type="button" hidden>Sign out</button></div>
+
+  <section class="panel" id="login">
+    <h2 style="margin-top:0">Enter your key</h2>
+    <p class="muted">Your key comes from the Google Sheet behind the cards (Script properties for the admin, or the Keys tab for each person). It stays in this browser tab only.</p>
+    <form id="lf" class="row">
+      <input type="password" id="key" autocomplete="current-password" placeholder="Key" required style="flex:1;min-width:220px">
+      <button class="btn" type="submit">Open</button>
+    </form>
+    <p class="muted" id="lmsg"></p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="panel row">
+      <label>Card <select id="who"><option value="*">Everyone</option></select></label>
+      <label>Period <select id="days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></label>
+      <span class="muted" id="asof"></span>
+    </section>
+
+    <section class="panel"><div class="kpis" id="kpis"></div></section>
+
+    <section class="panel">
+      <h3 style="margin-top:0">Card views per day</h3>
+      <div class="bars" id="bars"></div><div class="bars-x" id="barsx"></div>
+    </section>
+
+    <div class="two">
+      <section class="panel"><h3 style="margin-top:0">How people opened it</h3><table id="src"></table></section>
+      <section class="panel"><h3 style="margin-top:0">What they tapped</h3><table id="clicks"></table></section>
+    </div>
+
+    <section class="panel">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Contacts people sent</h3>
+        <span class="row"><input type="text" id="q" placeholder="Search"><button class="btn btn-ghost" id="csv" type="button">Export CSV</button></span></div>
+      <div class="scroll"><table id="contacts"></table></div>
+    </section>
+
+    <section class="panel">
+      <h3 style="margin-top:0">Where contacts were made</h3>
+      <p class="muted">Only when the person ticked "share where we met".</p>
+      <div id="map"></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function () {
+  var BACKEND = '__BACKEND__';
+  var $ = function (id) { return document.getElementById(id); };
+  var data = null, map = null, layer = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function getKey() { try { return sessionStorage.getItem('ak') || ''; } catch (e) { return ''; } }
+  function setKey(k) { try { k ? sessionStorage.setItem('ak', k) : sessionStorage.removeItem('ak'); } catch (e) {} }
+
+  if (!BACKEND) { $('lmsg').textContent = 'The backend is not set up yet (team.json > site.backend_url is blank). See README step 3.'; }
+
+  function load() {
+    var key = getKey(); if (!key || !BACKEND) return;
+    $('lmsg').textContent = 'Loading…';
+    fetch(BACKEND + '?action=data&days=' + encodeURIComponent($('days').value) + '&key=' + encodeURIComponent(key))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) { setKey(''); $('lmsg').textContent = 'That key did not work.'; show(false); return; }
+        data = d; show(true); fillWho(); render();
+      })
+      .catch(function () { $('lmsg').textContent = 'Could not reach the backend. Try again in a minute.'; });
+  }
+  function show(on) { $('login').hidden = on; $('app').hidden = !on; $('logout').hidden = !on; }
+
+  function fillWho() {
+    var sel = $('who'), cur = sel.value;
+    sel.innerHTML = '';
+    if (data.scope === '*') { var o = document.createElement('option'); o.value = '*'; o.textContent = 'Everyone'; sel.appendChild(o); }
+    var seen = {};
+    (data.members || []).forEach(function (m) { seen[m.slug] = m.name; });
+    data.events.concat(data.contacts).forEach(function (r) { if (!seen[r.member]) seen[r.member] = r.member; });
+    Object.keys(seen).sort().forEach(function (s) {
+      if (data.scope !== '*' && s !== data.scope) return;
+      var o = document.createElement('option'); o.value = s; o.textContent = seen[s]; sel.appendChild(o);
+    });
+    if ([].some.call(sel.options, function (o) { return o.value === cur; })) sel.value = cur;
+  }
+
+  function mine(rows) { var w = $('who').value; return w === '*' ? rows : rows.filter(function (r) { return r.member === w; }); }
+  function count(rows, f) { var m = {}; rows.forEach(function (r) { var k = f(r) || '—'; m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
+  function table(el, head, rows) {
+    el.innerHTML = '<tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>' +
+      (rows.length ? rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '" class="muted">Nothing yet.</td></tr>');
+  }
+  var EV = { save_contact: 'Saved contact', exchange_open: 'Opened "send your info"', link: 'Link', share: 'Share', copy: 'Copy link', wallet: 'Wallet', call: 'Call', text: 'Text', email: 'Email' };
+  var SRC = { qr: 'Scanned QR code', nfc: 'Tapped the card', link: 'Link / typed / shared' };
+
+  function render() {
+    var ev = mine(data.events), ct = mine(data.contacts);
+    var views = ev.filter(function (r) { return r.event === 'view'; });
+    var saves = ev.filter(function (r) { return r.event === 'save_contact'; });
+    var clicks = ev.filter(function (r) { return r.event !== 'view'; });
+    $('asof').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    var kp = [[views.length, 'Card views'], [saves.length, 'Contact saves'], [ct.length, 'Contacts received'],
+      [views.filter(function (r) { return r.source === 'nfc'; }).length, 'Taps'], [views.filter(function (r) { return r.source === 'qr'; }).length, 'QR scans'],
+      [views.length ? Math.round(100 * saves.length / views.length) + '%' : '—', 'Save rate']];
+    $('kpis').innerHTML = kp.map(function (k) { return '<div class="kpi"><b>' + esc(k[0]) + '</b><span>' + esc(k[1]) + '</span></div>'; }).join('');
+
+    var days = Number($('days').value), byDay = {}, today = new Date(); today.setHours(0, 0, 0, 0);
+    views.forEach(function (r) { var d = new Date(r.time); d.setHours(0, 0, 0, 0); byDay[d.getTime()] = (byDay[d.getTime()] || 0) + 1; });
+    var n = Math.min(days, 90), vals = [];
+    for (var i = n - 1; i >= 0; i--) vals.push(byDay[today.getTime() - i * 86400000] || 0);
+    var mx = Math.max.apply(null, vals.concat([1]));
+    $('bars').innerHTML = vals.map(function (v, i) { return '<div title="' + v + ' views" style="height:' + (100 * v / mx) + '%"></div>'; }).join('');
+    $('barsx').innerHTML = '<span>' + n + ' days ago</span><span>today (max ' + mx + ')</span>';
+
+    table($('src'), ['How', 'Views'], count(views, function (r) { return SRC[r.source] || r.source; }));
+    table($('clicks'), ['Button / link', 'Taps'], count(clicks, function (r) { return (EV[r.event] || r.event) + (r.detail ? ' · ' + r.detail : ''); }));
+    renderContacts();
+    renderMap(ct);
+  }
+
+  function renderContacts() {
+    var q = $('q').value.trim().toLowerCase();
+    var ct = mine(data.contacts).filter(function (r) { return !q || JSON.stringify(r).toLowerCase().indexOf(q) >= 0; }).reverse();
+    table($('contacts'), ['When', 'Card', 'Name', 'Phone', 'Email', 'Company', 'Note', 'How'],
+      ct.map(function (r) { return [new Date(r.time).toLocaleString(), r.member, r.name, r.phone, r.email, r.company, r.note, SRC[r.source] || r.source]; }));
+  }
+
+  function renderMap(ct) {
+    if (!window.L) { $('map').textContent = 'Map could not load.'; return; }
+    if (!map) {
+      map = L.map('map').setView([38.6, -90.2], 9);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    }
+    if (layer) layer.remove();
+    layer = L.layerGroup().addTo(map);
+    var pts = [];
+    ct.forEach(function (r) {
+      var lat = Number(r.lat), lon = Number(r.lon);
+      if (!r.lat || !isFinite(lat) || !isFinite(lon)) return;
+      var mk = L.marker([lat, lon]).addTo(layer);
+      var div = document.createElement('div');
+      var b = document.createElement('b'); b.textContent = r.name; div.appendChild(b);
+      div.appendChild(document.createElement('br'));
+      div.appendChild(document.createTextNode((r.company || '') + ' · ' + new Date(r.time).toLocaleDateString()));
+      mk.bindPopup(div); pts.push([lat, lon]);
+    });
+    if (pts.length) map.fitBounds(pts, { maxZoom: 13, padding: [30, 30] });
+    setTimeout(function () { map.invalidateSize(); }, 50);
+  }
+
+  function csv() {
+    var head = ['time', 'member', 'name', 'phone', 'email', 'company', 'note', 'lat', 'lon', 'source'];
+    var lines = [head.join(',')].concat(mine(data.contacts).map(function (r) {
+      return head.map(function (h) {
+        var v = String(r[h] == null ? '' : r[h]);
+        if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // keep Excel from running it as a formula
+        return '"' + v.replace(/"/g, '""') + '"';
+      }).join(',');
+    }));
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
+    a.download = 'card-contacts-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  $('lf').addEventListener('submit', function (e) { e.preventDefault(); setKey($('key').value.trim()); $('key').value = ''; load(); });
+  $('logout').addEventListener('click', function () { setKey(''); data = null; show(false); $('lmsg').textContent = ''; });
+  $('who').addEventListener('change', render);
+  $('days').addEventListener('change', load);
+  $('q').addEventListener('input', renderContacts);
+  $('csv').addEventListener('click', csv);
+  load();
+})();
+</script>
+</body>
+</html>

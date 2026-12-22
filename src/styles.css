@@ -1,0 +1,94 @@
+/* Ahrens digital business card. Themes are CSS variables; pick one per company (or per member if unlocked). */
+:root, [data-theme="ahrens"] {
+  --bg: #eef0f8; --card: #ffffff; --ink: #0f1733; --muted: #5a6280;
+  --brand: #0D2A85; --brand-ink: #ffffff; --accent: #FFD83A; --accent-ink: #0f1733;
+  --band: linear-gradient(160deg, #0D2A85 0%, #26409e 55%, #9297C4 100%);
+  --line: #dde1ef; --chip: #eef0fb;
+}
+[data-theme="steel"] {
+  --bg: #121418; --card: #1c1f26; --ink: #eef0f4; --muted: #a2a8b6;
+  --brand: #FFD83A; --brand-ink: #121418; --accent: #FFD83A; --accent-ink: #121418;
+  --band: linear-gradient(160deg, #23262e 0%, #343944 100%);
+  --line: #2c3039; --chip: #262a33;
+}
+[data-theme="safety"] {
+  --bg: #fffbea; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c;
+  --brand: #1a1a1a; --brand-ink: #FFD83A; --accent: #FFD83A; --accent-ink: #1a1a1a;
+  --band: repeating-linear-gradient(-45deg, #FFD83A 0 22px, #1a1a1a 22px 44px);
+  --line: #eee3b5; --chip: #fff3c2;
+}
+[data-theme="light"] {
+  --bg: #f6f7f9; --card: #ffffff; --ink: #14171f; --muted: #626a7a;
+  --brand: #0D2A85; --brand-ink: #ffffff; --accent: #0D2A85; --accent-ink: #ffffff;
+  --band: linear-gradient(160deg, #e9ecf6 0%, #d6dbef 100%);
+  --line: #e4e7ee; --chip: #f0f2f7;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+a { color: inherit; }
+.wrap { max-width: 460px; margin: 0 auto; padding: 0 0 32px; }
+
+.band { background: var(--band); height: 150px; position: relative; }
+.band .logo { position: absolute; top: 16px; left: 16px; width: 40px; height: 50px; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.band .logo svg, .band .logo img { width: 100%; height: 100%; display: block; }
+
+.card { background: var(--card); margin: -60px 16px 0; border-radius: 18px; padding: 0 20px 20px; position: relative; box-shadow: 0 6px 24px rgba(15,23,51,.08); border: 1px solid var(--line); }
+.avatar { width: 112px; height: 112px; border-radius: 50%; margin: 0 auto; transform: translateY(-50%); margin-bottom: -40px; border: 4px solid var(--card); background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 40px; font-weight: 700; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+h1 { font-size: 26px; line-height: 1.15; margin: 0; text-align: center; }
+.title { text-align: center; color: var(--muted); margin: 4px 0 0; }
+.company { text-align: center; font-weight: 600; margin: 2px 0 0; }
+.tagline { text-align: center; color: var(--muted); font-style: italic; font-size: 14px; margin: 6px 0 0; }
+
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 12px; }
+.actions a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; background: var(--chip); text-decoration: none; font-size: 13px; font-weight: 600; }
+.actions svg { width: 22px; height: 22px; }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 15px 16px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; font-size: 17px; text-decoration: none; cursor: pointer; }
+.btn svg { width: 22px; height: 22px; }
+.btn-primary { background: var(--brand); color: var(--brand-ink); }
+.btn-accent { background: var(--accent); color: var(--accent-ink); margin-top: 10px; }
+.btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); margin-top: 10px; font-size: 15px; padding: 12px; }
+
+section { margin-top: 22px; }
+section h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.links a { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; text-decoration: none; font-weight: 600; }
+.links a svg { width: 20px; height: 20px; flex: none; color: var(--brand); }
+[data-theme="steel"] .links a svg { color: var(--accent); }
+.links a span { flex: 1; }
+.links a::after { content: "›"; color: var(--muted); font-size: 20px; line-height: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--chip); border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+.about { color: var(--muted); font-size: 15px; margin: 0; }
+.certs { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--brand); }
+[data-theme="steel"] .certs { color: var(--accent); }
+
+.qrbox { text-align: center; }
+.qrbox img { width: 200px; height: 200px; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }
+.qrbox p { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.row { display: flex; gap: 8px; }
+.row .btn-ghost { flex: 1; }
+
+footer { text-align: center; color: var(--muted); font-size: 13px; margin: 22px 16px 0; }
+footer a { text-decoration: none; }
+
+/* contact exchange sheet */
+dialog { border: 0; border-radius: 18px; padding: 0; width: min(440px, calc(100% - 24px)); background: var(--card); color: var(--ink); }
+dialog::backdrop { background: rgba(10,14,30,.55); }
+dialog form { padding: 20px; }
+dialog h3 { margin: 0 0 4px; font-size: 20px; }
+dialog p.sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+input, textarea { width: 100%; font: inherit; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+textarea { min-height: 70px; resize: vertical; }
+.check { display: flex; gap: 8px; align-items: center; font-weight: 500; margin-top: 12px; }
+.check input { width: auto; }
+.hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+.msg { margin-top: 10px; font-size: 14px; min-height: 1em; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
