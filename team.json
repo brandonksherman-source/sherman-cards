@@ -4,7 +4,6 @@
     "backend_url": "",
     "_note": "base_url is the address every QR code and tap chip points to. Decide it BEFORE printing cards. backend_url is the Google Apps Script web app URL (see README step 3); leave blank until it's set up."
   },
-
   "company": {
     "name": "Ahrens Contracting, Inc.",
     "tagline": "Been there. Wrecked that.",
@@ -19,7 +18,12 @@
       "zip": "63104",
       "country": "USA"
     },
-    "certifications": ["WBE", "WBENC", "Avetta", "ISN"],
+    "certifications": [
+      "WBE",
+      "WBENC",
+      "Avetta",
+      "ISN"
+    ],
     "services": [
       "Demolition",
       "Excavation",
@@ -30,15 +34,34 @@
       "Saw Cutting"
     ],
     "links": [
-      { "label": "Website", "url": "https://ahrenscontracting.com", "icon": "web" },
-      { "label": "Request a bid", "url": "https://ahrenscontracting.com", "icon": "bid" },
-      { "label": "Facebook", "url": "https://www.facebook.com/profile.php?id=100057477587056", "icon": "facebook" },
-      { "label": "LinkedIn", "url": "https://www.linkedin.com/company/ahrens-contracting-inc./", "icon": "linkedin" },
-      { "label": "Directions to the shop", "url": "https://maps.google.com/?q=140+Lafayette+Ave,+St.+Louis,+MO+63104", "icon": "map" }
+      {
+        "label": "Website",
+        "url": "https://ahrenscontracting.com",
+        "icon": "web"
+      },
+      {
+        "label": "Request a bid",
+        "url": "https://ahrenscontracting.com",
+        "icon": "bid"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/profile.php?id=100057477587056",
+        "icon": "facebook"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/company/ahrens-contracting-inc./",
+        "icon": "linkedin"
+      },
+      {
+        "label": "Directions to the shop",
+        "url": "https://maps.google.com/?q=140+Lafayette+Ave,+St.+Louis,+MO+63104",
+        "icon": "map"
+      }
     ],
     "theme": "ahrens"
   },
-
   "rules": {
     "_note": "Team locks (dot.Teams 'profile restrictions'). true = members can't change it; the company value is used.",
     "lock_theme": true,
@@ -47,7 +70,6 @@
     "allow_member_links": true,
     "max_member_links": 6
   },
-
   "members": [
     {
       "slug": "brandon",
@@ -56,14 +78,14 @@
       "last_name": "Sherman",
       "title": "Estimator",
       "email": "bsherman@ahrenscontracting.com",
-      "mobile": "",
+      "mobile": "618-401-3933",
       "office_phone": "314-631-7799",
       "photo": "",
       "bio": "",
       "links": [],
       "direct": "off",
       "notify_on_contact": true,
-      "_todo": "Fill in mobile, photo (put the file in photos/ and write its name here), and any personal links (LinkedIn etc.)."
+      "_todo": "Add photo (put the file in photos/ and write its name here) and any personal links (LinkedIn etc.)."
     }
   ]
 }
