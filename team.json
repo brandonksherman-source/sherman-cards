@@ -1,6 +1,6 @@
 {
   "site": {
-    "base_url": "https://brandonksherman-source.github.io/sherman-card",
+    "base_url": "https://brandonksherman-source.github.io/sherman-cards",
     "backend_url": "",
     "_note": "base_url is the address every QR code and tap chip points to. It is the free GitHub Pages address for now. If you later buy your own domain (e.g. brandonsherman.com), change it here BEFORE printing cards."
   },

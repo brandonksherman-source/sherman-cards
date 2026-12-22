@@ -11,7 +11,7 @@
  *   1. Make a new Google Sheet ("Sherman Card data"). Extensions > Apps Script. Paste this file.
  *   2. Run setup() once (approve the permissions). It makes the tabs and an admin key.
  *      The key is printed in the log and saved in Project Settings > Script properties.
- *   3. In Script properties set SITE_URL to the card site, e.g. https://brandonksherman-source.github.io/sherman-card
+ *   3. In Script properties set SITE_URL to the card site, e.g. https://brandonksherman-source.github.io/sherman-cards
  *   4. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  *      Copy the /exec URL into team.json > site.backend_url and rebuild.
  *
@@ -39,7 +39,7 @@ function setup() {
   });
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('ADMIN_KEY')) props.setProperty('ADMIN_KEY', Utilities.getUuid() + Utilities.getUuid().slice(0, 8));
-  if (!props.getProperty('SITE_URL')) props.setProperty('SITE_URL', 'https://brandonksherman-source.github.io/sherman-card');
+  if (!props.getProperty('SITE_URL')) props.setProperty('SITE_URL', 'https://brandonksherman-source.github.io/sherman-cards');
   Logger.log('ADMIN_KEY = ' + props.getProperty('ADMIN_KEY'));
   Logger.log('SITE_URL  = ' + props.getProperty('SITE_URL') + '  (change it in Project Settings > Script properties if needed)');
 }

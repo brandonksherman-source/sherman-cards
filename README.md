@@ -52,7 +52,7 @@ card page ──► Google Apps Script ──► Google Sheet (Events, Contacts)
 Every push to `main` builds and publishes the site automatically (`.github/workflows/pages.yml`).
 
 ### 2. The web address (decide BEFORE printing cards)
-Every QR code and tap chip points at `site.base_url` in `team.json`. Once cards are printed, that address can't change. It is set to the free GitHub Pages address, `https://brandonksherman-source.github.io/sherman-card`, which works as long as the repository keeps that name and stays public.
+Every QR code and tap chip points at `site.base_url` in `team.json`. Once cards are printed, that address can't change. It is set to the free GitHub Pages address, `https://brandonksherman-source.github.io/sherman-cards`, which works as long as the repository keeps that name and stays public.
 
 To use your own domain instead (e.g. `card.brandonsherman.com`):
 1. Add a DNS record at your domain registrar: **CNAME `card` → `brandonksherman-source.github.io`**.
@@ -69,7 +69,7 @@ The build writes the `CNAME` file automatically.
 4. In Script properties, check that `SITE_URL` is the address from step 2.
 5. Deploy it: **Deploy › New deployment › Web app**, with **Execute as: Me** and **Who has access: Anyone**. Copy the `/exec` URL.
 6. Paste that URL into `team.json` › `site.backend_url` and push.
-7. Open `https://brandonksherman-source.github.io/sherman-card/admin/` and enter the admin key.
+7. Open `https://brandonksherman-source.github.io/sherman-cards/admin/` and enter the admin key.
 
 To give someone their own view, add a row to the Keys tab: `slug | key` (any random text, 16+ characters). They'll only see their own card.
 
