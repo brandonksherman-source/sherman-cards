@@ -1,8 +1,8 @@
 {
   "site": {
     "base_url": "https://brandonksherman-source.github.io/sherman-cards",
-    "supabase_url": "",
-    "supabase_anon_key": "",
+    "supabase_url": "https://zlsclzlturjpsadbeubj.supabase.co",
+    "supabase_anon_key": "sb_publishable_e6XvKsIqVEjabNyRFk4TSg_kwrefyuY",
     "backend_url": "",
     "_note": "base_url is the address every QR code and tap chip points to. It is the free GitHub Pages address for now. If you later buy your own domain (e.g. brandonsherman.com), change it here BEFORE printing cards.",
     "_supabase": "Fill in supabase_url and supabase_anon_key (Supabase › Project Settings › API) to switch on self-service editing at /app/. Both are public values. Never put the service_role / secret key here."
