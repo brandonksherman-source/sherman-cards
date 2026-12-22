@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My card</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="__CSS__">
+<style>
+  .wrap { max-width: 720px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 14px 16px; }
+  .panel h2 { font-size: 18px; margin: 0 0 6px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+  .top { display: flex; align-items: center; gap: 10px; padding: 14px 16px 0; }
+  .top strong { flex: 1; font-size: 18px; }
+  .top button, .small { width: auto; font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 12px 16px 0; }
+  .tabs button { width: auto; flex: none; font: inherit; font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+  select { width: 100%; font: inherit; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .hint { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  .linkrow { display: grid; grid-template-columns: 110px 1fr 1.4fr 36px; gap: 6px; margin-bottom: 6px; }
+  @media (max-width: 520px) { .linkrow { grid-template-columns: 1fr 1fr; } .linkrow input[name=url] { grid-column: 1 / -1; } }
+  .linkrow button { width: 36px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; cursor: pointer; font-size: 18px; }
+  .photo { display: flex; align-items: center; gap: 14px; }
+  .photo .avatar { transform: none; margin: 0; width: 84px; height: 84px; font-size: 28px; border-width: 0; flex: none; }
+  .themes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .themes label { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 500; cursor: pointer; }
+  .themes input { width: auto; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .kpi b { display: block; font-size: 26px; }
+  .kpi span { color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  .tablewrap { overflow-x: auto; }
+  td .code { word-break: normal; white-space: nowrap; }
+  td select { min-width: 150px; }
+  .qrimg svg { width: 220px; height: 220px; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }
+  .code { font-family: ui-monospace, Menlo, monospace; background: var(--chip); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+  .err { color: #b42318; }
+  .ok { color: #067647; }
+  .sticky { position: sticky; bottom: 0; z-index: 5; padding: 10px 16px 14px; background: var(--bg); border-top: 1px solid var(--line); }
+  .sticky .msg { margin: 0 0 8px; }
+  [hidden] { display: none !important; }
+</style>
+<script>window.SC_CONFIG = __CFG__;</script>
+<script src="__QRJS__"></script>
+<script type="module" src="__APPJS__"></script>
+</head>
+<body>
+<main class="wrap" id="app">
+  <div class="panel" style="margin-top:40px"><h2>Loading…</h2></div>
+</main>
+<div class="toast" role="status"></div>
+</body>
+</html>

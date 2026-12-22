@@ -7,13 +7,15 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import QRCode from 'qrcode';
 import sharp from 'sharp';
-import { icon } from './src/icons.mjs';
+import { icon, icons } from './src/icons.mjs';
 import { buildWalletPasses } from './scripts/wallet.mjs';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const DIST = path.join(ROOT, 'dist');
 const team = JSON.parse(fs.readFileSync(path.join(ROOT, 'team.json'), 'utf8'));
-const THEMES = ['ahrens', 'steel', 'safety', 'light'];
+const THEMES = ['ahrens', 'steel', 'safety', 'light', 'midnight', 'forest'];
+// Live mode: cards are stored in Supabase and everyone edits their own at /app/. Off until both values are filled in.
+const LIVE = !!(team.site.supabase_url && team.site.supabase_anon_key);
 
 // ---------- helpers ----------
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,6 +30,9 @@ const write = (rel, data) => { const f = path.join(DIST, rel); fs.mkdirSync(path
 function validate() {
   const errs = [];
   if (!/^https:\/\//.test(team.site.base_url)) errs.push('site.base_url must start with https://');
+  if (team.site.supabase_url && !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(team.site.supabase_url)) errs.push('site.supabase_url should look like https://abcdefgh.supabase.co (no slash at the end)');
+  if (team.site.supabase_anon_key && !/^(eyJ[\w-]+\.[\w-]+\.[\w-]+|sb_publishable_[\w-]+)$/.test(team.site.supabase_anon_key)) errs.push('site.supabase_anon_key should be the anon / publishable key (never the service_role or secret key)');
+  if (/service_role/.test(Buffer.from((team.site.supabase_anon_key || '').split('.')[1] || '', 'base64').toString())) errs.push('site.supabase_anon_key is the SECRET service_role key – use the anon / publishable key instead');
   if (team.site.backend_url && !/^https:\/\/script\.google\.com\//.test(team.site.backend_url)) errs.push('site.backend_url should be a https://script.google.com/... web app URL');
   const seen = new Set();
   for (const m of team.members) {
@@ -236,6 +241,11 @@ write('apple-touch-icon.png', await sharp(logoSvg, { density: 300 }).resize(180,
 write('og.png', await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#0D2A85' } })
   .composite([{ input: await sharp(logoSvg, { density: 300 }).resize(300, 376).png().toBuffer(), gravity: 'center' }]).png().toBuffer());
 
+if (LIVE) {
+  await buildLive();
+  process.exit(0);
+}
+
 const active = team.members.filter((m) => m.active !== false).map(merged);
 const roster = [];
 for (const m of active) {
@@ -282,3 +292,70 @@ write('.nojekyll', '');
 console.log(`Built ${active.length} card(s) into dist/ for ${base}`);
 for (const m of active) console.log(`  ${m.url}   (direct: ${m.direct})`);
 if (!team.site.backend_url) console.log('  Note: backend_url is blank – contact exchange and stats are off until the Apps Script is set up.');
+
+// ---------- live (Supabase) site ----------
+async function buildLive() {
+  const bp = new URL(base).pathname.replace(/\/$/, '');               // e.g. /sherman-cards
+  const abs = (a) => `${bp}/${a}`;
+  const cfg = JSON.stringify({ url: team.site.supabase_url, key: team.site.supabase_anon_key, base }).replace(/</g, '\\u003c');
+  const iconsJson = JSON.stringify(icons);
+  const put = (name, text) => { const a = `assets/${name}.${hash(Buffer.from(text))}.js`; write(a, text); return a; };
+  const cardJs = put('card', fs.readFileSync(path.join(ROOT, 'src/live/card.js'), 'utf8').replace('__ICONS__', iconsJson));
+  const appJs = put('app', fs.readFileSync(path.join(ROOT, 'src/live/app.js'), 'utf8').replace('__ICONS__', iconsJson));
+  write('assets/ahrens-logo.svg', fs.readFileSync(path.join(ROOT, 'src', 'logo.svg')));  // stable address the database points at
+  const qrLib = abs(put('qrcode', fs.readFileSync(path.join(ROOT, 'src/vendor/qrcode.js'), 'utf8')));  // our own copy, no outside scripts on cards
+
+  // Every card address (/brandon/, /jane-doe/ …) is served this page by GitHub Pages, and card.js fills it in.
+  write('404.html', `<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital business card</title>
+<meta name="theme-color" content="#0D2A85">
+<link rel="apple-touch-icon" href="${abs('apple-touch-icon.png')}">
+<link rel="stylesheet" href="${abs(assets.css)}">
+<script>window.SC_CONFIG = ${cfg};</script>
+<script src="${qrLib}" defer></script>
+<script src="${abs(cardJs)}" defer></script>
+</head>
+<body>
+<main class="wrap" id="root"><div class="band"></div><div class="card" style="min-height:300px"></div></main>
+<dialog id="exchange" aria-labelledby="xh">
+  <form>
+    <h3 id="xh">Send your info</h3>
+    <p class="sub"></p>
+    <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label for="x-name">Name *</label><input id="x-name" name="name" autocomplete="name" required maxlength="100">
+    <label for="x-phone">Phone</label><input id="x-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+    <label for="x-email">Email</label><input id="x-email" name="email" type="email" autocomplete="email" maxlength="120">
+    <label for="x-company">Company</label><input id="x-company" name="company" autocomplete="organization" maxlength="120">
+    <label for="x-note">Note</label><textarea id="x-note" name="note" maxlength="1000"></textarea>
+    <label class="check"><input type="checkbox" name="where" value="1"> Add where we met (uses your location once)</label>
+    <div class="msg" role="status"></div>
+    <button class="btn btn-primary" type="submit">Send</button>
+    <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+  </form>
+</dialog>
+<div class="toast" role="status"></div>
+</body>
+</html>
+`);
+
+  write('app/index.html', fs.readFileSync(path.join(ROOT, 'src/live/app.html'), 'utf8')
+    .replace('__CSS__', abs(assets.css)).replace('__CFG__', cfg).replace('__APPJS__', abs(appJs)).replace('__QRJS__', qrLib));
+
+  write('index.html', `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Digital business cards</title>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="${abs(assets.css)}"></head><body><main class="wrap">
+<div class="band"></div><div class="card" style="padding-top:24px"><h1>Digital business cards</h1>
+<p class="title">Your card, your QR code, your tap card – and you can change it anytime.</p>
+<section><a class="btn btn-primary" href="app/">Sign in / make my card</a></section>
+<p class="hint" style="text-align:center;color:var(--muted);font-size:14px;margin-top:14px">Making a card needs an invite.</p>
+</div></main></body></html>`);
+  write('.nojekyll', '');
+  const host = new URL(base).host;
+  if (!host.endsWith('github.io')) write('CNAME', host + '\n');
+  console.log(`Built the live site into dist/ for ${base}`);
+  console.log(`  Editor: ${base}/app/`);
+}

@@ -43,7 +43,50 @@ card page ──► Google Apps Script ──► Google Sheet (Events, Contacts)
 | Teams: member contact management | Yes. Each person can get a key that only shows their own contacts | Sheet › Keys tab |
 | AI business-card scanner, CRM sync | Not built. Can add later (CRM sync = Sheet → HubSpot/Salesforce via Zapier, or a script) | |
 
-## One-time setup
+## Self-service editing – everyone edits their own card (Supabase)
+
+This works like dot.cards. You invite people. Each person signs in with their email (no password), picks their card
+link, and fills in their own info, photo, links and colors on their phone. Changes show up right away, with no GitHub
+involved. Each person sees their own stats and the contacts people sent them.
+
+- **Personal cards (friends):** invite them with no company. They type in their own company, address and colors.
+- **Company cards (Ahrens):** invite them onto a company. They get the shared logo, address, company links, services
+  and colors. The company owner (you, for Ahrens) edits that shared info once, for everyone.
+- **Admins (you):** make invites, make companies, move a card to a company, and turn a card off.
+
+Who can do what is enforced by the database itself, not only by the web page:
+- people can only change their own card;
+- only you and company owners can make invites;
+- visitors can only view cards and send their info.
+
+### Turn it on (about 15 minutes, free)
+1. Make a free account at **supabase.com**, then **New project**. Name it `sherman-cards`, pick region **East US**, and
+   save the database password somewhere safe (you won't need it here).
+2. **SQL Editor › New query.** Paste in all of `supabase/schema.sql` and click **Run**. The results box at the bottom shows
+   **your admin invite code**. Copy it.
+3. **Authentication › URL Configuration:**
+   - Site URL: `https://brandonksherman-source.github.io/sherman-cards/app/`
+   - Redirect URLs: add `https://brandonksherman-source.github.io/sherman-cards/app/**`
+4. Optional, so people can type a code instead of tapping the link: **Authentication › Emails › Magic Link**. Add the line
+   `Your code: {{ .Token }}` to the email.
+5. **Project Settings › API.** Copy the **Project URL** and the **anon / publishable** key (NOT the `service_role` / secret
+   key). Put them in `team.json` as `site.supabase_url` and `site.supabase_anon_key`. Both are safe to be public. Commit.
+   The site switches to live mode on its own about a minute later.
+6. Open `https://brandonksherman-source.github.io/sherman-cards/app/?invite=YOUR-CODE`, sign in with your email, and
+   pick `brandon` as your card link. That keeps the same address as now. You're the admin, and you own the Ahrens
+   company.
+7. Use **Admin › Invite someone** (friends) or **Company › Invite people** (Ahrens) and text them the link.
+
+Notes:
+- Supabase's built-in email sends only a few sign-in emails per hour for the whole project. That's fine for a handful
+  of people. For more, connect a free email service under **Authentication › Emails › SMTP**.
+- Free Supabase projects pause after a week with no activity. The **Keep the card database awake** workflow pings it
+  once a day so that never happens.
+- In live mode, `team.json` only holds the site settings. Cards, the Apps Script backend (step 3 below) and wallet
+  passes (step 6) aren't used. Stats and contacts live in Supabase, and each person sees theirs at `/app/`.
+- Email alerts when someone sends their info aren't built yet. New contacts show up in the **Contacts** tab.
+
+## One-time setup (the simple version: one file, edited on GitHub)
 
 ### 1. GitHub
 1. The repository must be **public** for free GitHub Pages (**Settings › General › Danger Zone › Change visibility**). Nothing secret is in it.

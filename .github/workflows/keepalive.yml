@@ -1,0 +1,25 @@
+name: Keep the card database awake
+
+# Supabase pauses free projects after about a week with no activity, which would stop every card from loading.
+# This looks up one card once a day so that never happens. It does nothing until Supabase is set up in team.json.
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping Supabase
+        run: |
+          URL=$(jq -r '.site.supabase_url // ""' team.json)
+          KEY=$(jq -r '.site.supabase_anon_key // ""' team.json)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Supabase not set up yet – nothing to do."; exit 0; fi
+          curl -sS --fail -X POST "$URL/rest/v1/rpc/get_card" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+            -d '{"p_slug":"keepalive-ping"}' -o /dev/null -w "Supabase answered %{http_code}\n"
