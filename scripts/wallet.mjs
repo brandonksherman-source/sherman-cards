@@ -44,7 +44,7 @@ async function applePass(m, team, outDir, root) {
   }
   const pass = {
     formatVersion: 1, passTypeIdentifier: env.APPLE_PASS_TYPE_ID, teamIdentifier: env.APPLE_TEAM_ID,
-    serialNumber: `ahrens-${m.slug}`, organizationName: c.name, description: `${m.name} – business card`,
+    serialNumber: `card-${m.slug}`, organizationName: c.name, description: `${m.name} – business card`,
     logoText: c.name, foregroundColor: 'rgb(255,255,255)', backgroundColor: 'rgb(13,42,133)', labelColor: 'rgb(255,216,58)',
     generic: {
       primaryFields: [{ key: 'name', label: m.title || 'Contact', value: m.name }],
@@ -79,7 +79,7 @@ function googleSaveUrl(m, team) {
   const sa = JSON.parse(env.GOOGLE_WALLET_SA_JSON);
   const issuer = env.GOOGLE_WALLET_ISSUER_ID;
   const base = team.site.base_url.replace(/\/+$/, '');
-  const classId = `${issuer}.ahrens_business_card`;
+  const classId = `${issuer}.business_card`;
   const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
   const claims = {
     iss: sa.client_email, aud: 'google', typ: 'savetowallet', origins: [base], iat: Math.floor(Date.now() / 1000),

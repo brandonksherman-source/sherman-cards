@@ -1,4 +1,4 @@
-/* Ahrens digital business card. Themes are CSS variables; pick one per company (or per member if unlocked). */
+/* Digital business card. Themes are CSS variables; pick one per company (or per member if unlocked). */
 :root, [data-theme="ahrens"] {
   --bg: #eef0f8; --card: #ffffff; --ink: #0f1733; --muted: #5a6280;
   --brand: #0D2A85; --brand-ink: #ffffff; --accent: #FFD83A; --accent-ink: #0f1733;

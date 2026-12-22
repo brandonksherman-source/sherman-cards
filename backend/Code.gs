@@ -1,5 +1,5 @@
 /**
- * Ahrens Cards – Google Apps Script backend (free, runs in your Google account).
+ * Sherman Card – Google Apps Script backend (free, runs in your Google account).
  *
  * What it does
  *   - doPost: receives card events (views, taps, saves, link clicks) and "send my info"
@@ -8,10 +8,10 @@
  *   - doGet:  serves the stats/contacts to the admin dashboard (needs a key).
  *
  * Setup (also in README.md, step 3)
- *   1. Make a new Google Sheet ("Ahrens Cards data"). Extensions > Apps Script. Paste this file.
+ *   1. Make a new Google Sheet ("Sherman Card data"). Extensions > Apps Script. Paste this file.
  *   2. Run setup() once (approve the permissions). It makes the tabs and an admin key.
  *      The key is printed in the log and saved in Project Settings > Script properties.
- *   3. In Script properties set SITE_URL to the card site, e.g. https://cards.ahrenscontracting.com
+ *   3. In Script properties set SITE_URL to the card site, e.g. https://brandonksherman-source.github.io/sherman-card
  *   4. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  *      Copy the /exec URL into team.json > site.backend_url and rebuild.
  *
@@ -39,7 +39,7 @@ function setup() {
   });
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('ADMIN_KEY')) props.setProperty('ADMIN_KEY', Utilities.getUuid() + Utilities.getUuid().slice(0, 8));
-  if (!props.getProperty('SITE_URL')) props.setProperty('SITE_URL', 'https://cards.ahrenscontracting.com');
+  if (!props.getProperty('SITE_URL')) props.setProperty('SITE_URL', 'https://brandonksherman-source.github.io/sherman-card');
   Logger.log('ADMIN_KEY = ' + props.getProperty('ADMIN_KEY'));
   Logger.log('SITE_URL  = ' + props.getProperty('SITE_URL') + '  (change it in Project Settings > Script properties if needed)');
 }
@@ -113,7 +113,7 @@ function doPost(e) {
 
 function notify(person, d) {
   var lines = [
-    'Someone shared their contact info from your Ahrens card:', '',
+    'Someone shared their contact info from your digital business card:', '',
     'Name:    ' + clean(d.name),
     'Phone:   ' + clean(d.phone),
     'Email:   ' + clean(d.email),
@@ -143,7 +143,7 @@ function notify(person, d) {
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
-  if (p.action !== 'data') return out({ ok: true, service: 'ahrens-cards' });
+  if (p.action !== 'data') return out({ ok: true, service: 'sherman-card' });
   var scope = whoIs(p.key || '');
   if (!scope) return out({ ok: false, error: 'bad key' });
   var days = Math.min(Math.max(Number(p.days) || 90, 1), 730);

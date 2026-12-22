@@ -265,7 +265,7 @@ for (const m of active) {
 write('index.html', indexPage(active, assets));
 // The Apps Script backend reads this to know who to email when someone sends their info.
 write('members.json', JSON.stringify({ updated: new Date().toISOString(), members: roster }, null, 2));
-write('404.html', `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found</title><link rel="stylesheet" href="/${assets.css}"><main class="wrap"><div class="card" style="margin-top:40px;padding-top:20px"><h1>Card not found</h1><p class="title"><a href="${esc(team.company.website)}">${esc(team.company.name)}</a> · <a href="tel:${digits(team.company.phone)}">${esc(team.company.phone)}</a></p></div></main>`);
+write('404.html', `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found</title><link rel="stylesheet" href="${new URL(base).pathname.replace(/\/$/, '')}/${assets.css}"><main class="wrap"><div class="card" style="margin-top:40px;padding-top:20px"><h1>Card not found</h1><p class="title"><a href="${esc(team.company.website)}">${esc(team.company.name)}</a> · <a href="tel:${digits(team.company.phone)}">${esc(team.company.phone)}</a></p></div></main>`);
 
 // admin dashboard
 for (const f of fs.readdirSync(path.join(ROOT, 'src', 'admin'))) {

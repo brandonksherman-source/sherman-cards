@@ -1,7 +1,7 @@
 {
-  "name": "ahrens-cards",
+  "name": "sherman-card",
   "version": "1.0.0",
-  "description": "Ahrens Contracting digital business cards (QR + NFC), built from team.json",
+  "description": "Brandon Sherman digital business card (QR + NFC), built from team.json",
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",

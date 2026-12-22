@@ -1,6 +1,6 @@
-# Ahrens Cards
+# Sherman Card
 
-Digital business cards for Ahrens Contracting: our own version of dot.cards. Each person gets:
+Brandon Sherman's digital business card: a home-built version of dot.cards. It is set up for one person now, and more people can be added later. Each person gets:
 
 - a mobile card page
 - a printed QR code
@@ -46,29 +46,30 @@ card page ──► Google Apps Script ──► Google Sheet (Events, Contacts)
 ## One-time setup
 
 ### 1. GitHub
-1. Create the repository and push this folder.
+1. The repository must be **public** for free GitHub Pages (**Settings › General › Danger Zone › Change visibility**). Nothing secret is in it.
 2. Repository **Settings › Pages › Build and deployment › Source: GitHub Actions**.
 
 Every push to `main` builds and publishes the site automatically (`.github/workflows/pages.yml`).
 
 ### 2. The web address (decide BEFORE printing cards)
-Every QR code and tap chip points at `site.base_url` in `team.json`. Once cards are printed, that address can't change. The default is `https://cards.ahrenscontracting.com`.
+Every QR code and tap chip points at `site.base_url` in `team.json`. Once cards are printed, that address can't change. It is set to the free GitHub Pages address, `https://brandonksherman-source.github.io/sherman-card`, which works as long as the repository keeps that name and stays public.
 
-1. Whoever manages the ahrenscontracting.com domain adds a DNS record: **CNAME `cards` → `<github-user-or-org>.github.io`**.
-2. In GitHub, go to **Settings › Pages › Custom domain**, enter `cards.ahrenscontracting.com`, and tick **Enforce HTTPS**.
+To use your own domain instead (e.g. `card.brandonsherman.com`):
+1. Add a DNS record at your domain registrar: **CNAME `card` → `brandonksherman-source.github.io`**.
+2. In GitHub, go to **Settings › Pages › Custom domain**, enter it, and tick **Enforce HTTPS**.
+3. Put the same address in `team.json` › `site.base_url`.
 
 The build writes the `CNAME` file automatically.
 
-If there's no domain yet, use `https://<user>.github.io/<repo>`, but don't print cards with it.
 
 ### 3. Stats and contact exchange (Google Sheet + Apps Script)
-1. In the company Google account, create a Google Sheet called "Ahrens Cards data", then open **Extensions › Apps Script**.
+1. In your Google account, create a Google Sheet called "Sherman Card data", then open **Extensions › Apps Script**.
 2. Paste in `backend/Code.gs` and save.
 3. Select `setup` and click **Run**, then approve the permissions. This creates the Events, Contacts and Keys tabs and an **admin key**. The key is shown under **Execution log** and saved in **Project Settings › Script properties**.
 4. In Script properties, check that `SITE_URL` is the address from step 2.
 5. Deploy it: **Deploy › New deployment › Web app**, with **Execute as: Me** and **Who has access: Anyone**. Copy the `/exec` URL.
 6. Paste that URL into `team.json` › `site.backend_url` and push.
-7. Open `https://cards.ahrenscontracting.com/admin/` and enter the admin key.
+7. Open `https://brandonksherman-source.github.io/sherman-card/admin/` and enter the admin key.
 
 To give someone their own view, add a row to the Keys tab: `slug | key` (any random text, 16+ characters). They'll only see their own card.
 
